@@ -59,7 +59,8 @@ internal sealed class UpdateRecurringPayment : IEndpoint
         bool IsActive = true,
         string? StartPeriod = null,
         string? SavingsBank = null,
-        Guid? AccountId = null);
+        Guid? AccountId = null,
+        string? Cycle = null);
 
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
@@ -85,7 +86,8 @@ internal sealed class UpdateRecurringPayment : IEndpoint
                     request.IsActive,
                     request.StartPeriod,
                     request.SavingsBank,
-                    request.AccountId),
+                    request.AccountId,
+                    request.Cycle),
                 cancellationToken);
 
             return result.ToHttpResult(localizer);

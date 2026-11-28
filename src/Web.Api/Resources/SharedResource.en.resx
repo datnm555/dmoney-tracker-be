@@ -533,6 +533,13 @@
   <data name="recurring.isVariable" xml:space="preserve"><value>Amount varies monthly</value></data>
   <data name="recurring.estimate" xml:space="preserve"><value>estimate</value></data>
   <data name="recurring.dayOfMonth" xml:space="preserve"><value>Day of month</value></data>
+  <data name="RecurringPayments.InvalidCycle" xml:space="preserve"><value>Invalid cycle.</value></data>
+  <data name="RecurringPayments.StartPeriodRequired" xml:space="preserve"><value>A quarterly or yearly cycle needs a start month.</value></data>
+  <data name="recurring.cycle" xml:space="preserve"><value>Cycle</value></data>
+  <data name="recurring.cycle.monthly" xml:space="preserve"><value>Monthly</value></data>
+  <data name="recurring.cycle.quarterly" xml:space="preserve"><value>Quarterly</value></data>
+  <data name="recurring.cycle.yearly" xml:space="preserve"><value>Yearly</value></data>
+  <data name="recurring.nextDue" xml:space="preserve"><value>Due</value></data>
   <data name="recurring.isActive" xml:space="preserve"><value>Active</value></data>
   <data name="recurring.dueDate" xml:space="preserve"><value>Due date</value></data>
   <data name="recurring.paidOn" xml:space="preserve"><value>Paid on</value></data>

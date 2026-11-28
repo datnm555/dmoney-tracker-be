@@ -48,7 +48,8 @@ internal sealed class UpdateRecurringPaymentCommandHandler(
             command.IsActive,
             command.StartPeriod,
             command.SavingsBank,
-            command.AccountId);
+            command.AccountId,
+            command.Cycle);
         if (updated.IsFailure)
         {
             return updated;

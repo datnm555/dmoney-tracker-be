@@ -33,7 +33,8 @@ internal sealed class CreateRecurringPaymentCommandHandler(
             command.IsActive,
             command.StartPeriod,
             command.SavingsBank,
-            command.AccountId);
+            command.AccountId,
+            command.Cycle);
         if (item.IsFailure)
         {
             return Result.Failure<Guid>(item.Error);

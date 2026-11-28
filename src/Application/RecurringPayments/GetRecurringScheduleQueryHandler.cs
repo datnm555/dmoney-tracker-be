@@ -39,10 +39,9 @@ internal sealed class GetRecurringScheduleQueryHandler(
 
         int daysInMonth = DateTime.DaysInMonth(monthStart.Year, monthStart.Month);
 
-        // Period strings are YYYY-MM, so ordinal comparison is chronological.
+        // Due from StartPeriod on, every month or every quarter/year from it (RecurringPayment.IsDueIn).
         return items
-            .Where(item => item.StartPeriod is null
-                || string.CompareOrdinal(item.StartPeriod, query.Month) <= 0)
+            .Where(item => item.IsDueIn(monthStart))
             .Select(item => new RecurringScheduleItemResponse(
                 item.ToResponse(),
                 new DateOnly(monthStart.Year, monthStart.Month, Math.Min(item.DayOfMonth, daysInMonth)),
