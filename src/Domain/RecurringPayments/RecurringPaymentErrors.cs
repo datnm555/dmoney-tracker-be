@@ -41,6 +41,12 @@ public static class RecurringPaymentErrors
     public static readonly Error InvalidPeriod = Error.Validation(
         "RecurringPayments.InvalidPeriod", "Period must be in the format YYYY-MM.");
 
+    public static readonly Error InvalidCycle = Error.Validation(
+        "RecurringPayments.InvalidCycle", "Cycle must be monthly, quarterly or yearly.");
+
+    public static readonly Error StartPeriodRequired = Error.Validation(
+        "RecurringPayments.StartPeriodRequired", "A quarterly or yearly cycle needs a start month.");
+
     public static readonly Error AlreadyPaid = Error.Conflict(
         "RecurringPayments.AlreadyPaid", "This item is already recorded as paid for that month.");
 
