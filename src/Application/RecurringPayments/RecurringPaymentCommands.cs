@@ -15,7 +15,8 @@ public sealed record CreateRecurringPaymentCommand(
     bool IsActive = true,
     string? StartPeriod = null,
     string? SavingsBank = null,
-    Guid? AccountId = null) : ICommand<Guid>;
+    Guid? AccountId = null,
+    string? Cycle = null) : ICommand<Guid>;
 
 public sealed record UpdateRecurringPaymentCommand(
     Guid Id,
@@ -31,6 +32,7 @@ public sealed record UpdateRecurringPaymentCommand(
     bool IsActive = true,
     string? StartPeriod = null,
     string? SavingsBank = null,
-    Guid? AccountId = null) : ICommand;
+    Guid? AccountId = null,
+    string? Cycle = null) : ICommand;
 
 public sealed record DeleteRecurringPaymentCommand(Guid Id) : ICommand;

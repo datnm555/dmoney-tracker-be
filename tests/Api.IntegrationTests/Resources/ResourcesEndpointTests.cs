@@ -104,7 +104,7 @@ public sealed class ResourcesEndpointTests(ApiTestFactory factory) : IClassFixtu
         resources["recurring.amount"].ShouldBe("Số tiền");
         resources["recurring.isVariable"].ShouldBe("Số tiền thay đổi hàng tháng");
         resources["recurring.estimate"].ShouldBe("ước tính");
-        resources["recurring.dayOfMonth"].ShouldBe("Ngày trả hàng tháng");
+        resources["recurring.dayOfMonth"].ShouldBe("Ngày trả trong tháng");
         resources["recurring.isActive"].ShouldBe("Đang dùng");
         resources["recurring.dueDate"].ShouldBe("Hạn trả");
         resources["recurring.paidOn"].ShouldBe("Trả ngày");

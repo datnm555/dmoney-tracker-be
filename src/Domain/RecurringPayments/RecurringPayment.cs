@@ -45,6 +45,9 @@ public sealed class RecurringPayment : AuditedEntity
     /// </summary>
     public Guid? AccountId { get; private set; }
 
+    /// <summary>How often it comes due (<see cref="RecurringPaymentCycles"/>); StartPeriod anchors non-monthly ones.</summary>
+    public string Cycle { get; private set; } = RecurringPaymentCycles.Monthly;
+
     public static Result<RecurringPayment> Create(
         Guid userId,
         string name,
@@ -59,11 +62,12 @@ public sealed class RecurringPayment : AuditedEntity
         bool isActive,
         string? startPeriod = null,
         string? savingsBank = null,
-        Guid? accountId = null)
+        Guid? accountId = null,
+        string? cycle = null)
     {
         var item = new RecurringPayment { Id = Guid.CreateVersion7(), UserId = userId };
         Result applied = item.Apply(name, categoryId, subCategoryId, amount, isVariable, dayOfMonth,
-            paymentMethod, bank, note, isActive, startPeriod, savingsBank, accountId);
+            paymentMethod, bank, note, isActive, startPeriod, savingsBank, accountId, cycle);
         return applied.IsFailure ? Result.Failure<RecurringPayment>(applied.Error) : item;
     }
 
@@ -80,12 +84,15 @@ public sealed class RecurringPayment : AuditedEntity
         bool isActive,
         string? startPeriod = null,
         string? savingsBank = null,
-        Guid? accountId = null)
+        Guid? accountId = null,
+        string? cycle = null)
     {
         // Validate on a scratch copy so a failed update leaves the tracked entity untouched.
         var scratch = new RecurringPayment();
+        // An omitted cycle keeps the stored one, so a client that predates cycles cannot reset it to monthly.
         Result validated = scratch.Apply(name, categoryId, subCategoryId, amount, isVariable, dayOfMonth,
-            paymentMethod, bank, note, isActive, startPeriod, savingsBank, accountId);
+            paymentMethod, bank, note, isActive, startPeriod, savingsBank, accountId,
+            string.IsNullOrWhiteSpace(cycle) ? Cycle : cycle);
         if (validated.IsFailure)
         {
             return validated;
@@ -104,7 +111,28 @@ public sealed class RecurringPayment : AuditedEntity
         StartPeriod = scratch.StartPeriod;
         SavingsBank = scratch.SavingsBank;
         AccountId = scratch.AccountId;
+        Cycle = scratch.Cycle;
         return Result.Success();
+    }
+
+    /// <summary>
+    /// Whether the item comes due in the month starting <paramref name="monthStart"/>: never before
+    /// StartPeriod, and then every whole number of cycles from it (every month for monthly items).
+    /// </summary>
+    public bool IsDueIn(DateOnly monthStart)
+    {
+        if (StartPeriod is null)
+        {
+            return true;
+        }
+
+        if (!RecurringPaymentRecord.TryParsePeriod(StartPeriod, out DateOnly start) || monthStart < start)
+        {
+            return false;
+        }
+
+        int months = ((monthStart.Year - start.Year) * 12) + monthStart.Month - start.Month;
+        return months % RecurringPaymentCycles.MonthsIn(Cycle) == 0;
     }
 
     private Result Apply(
@@ -120,7 +148,8 @@ public sealed class RecurringPayment : AuditedEntity
         bool isActive,
         string? startPeriod = null,
         string? savingsBank = null,
-        Guid? accountId = null)
+        Guid? accountId = null,
+        string? cycle = null)
     {
         string trimmed = name?.Trim() ?? string.Empty;
         if (trimmed.Length == 0)
@@ -172,6 +201,20 @@ public sealed class RecurringPayment : AuditedEntity
             return Result.Failure(RecurringPaymentErrors.InvalidPeriod);
         }
 
+        string normalizedCycle = string.IsNullOrWhiteSpace(cycle)
+            ? RecurringPaymentCycles.Monthly
+            : cycle.Trim().ToLowerInvariant();
+        if (!RecurringPaymentCycles.IsValid(normalizedCycle))
+        {
+            return Result.Failure(RecurringPaymentErrors.InvalidCycle);
+        }
+
+        // A quarterly or yearly item is due counting from its start month, so it needs one.
+        if (normalizedCycle != RecurringPaymentCycles.Monthly && start is null)
+        {
+            return Result.Failure(RecurringPaymentErrors.StartPeriodRequired);
+        }
+
         string? trimmedSavingsBank = string.IsNullOrWhiteSpace(savingsBank) ? null : savingsBank.Trim();
         if (trimmedSavingsBank is { Length: > RecurringPaymentConstants.BankMaxLength })
         {
@@ -191,6 +234,7 @@ public sealed class RecurringPayment : AuditedEntity
         StartPeriod = start;
         SavingsBank = trimmedSavingsBank;
         AccountId = accountId;
+        Cycle = normalizedCycle;
         return Result.Success();
     }
 }

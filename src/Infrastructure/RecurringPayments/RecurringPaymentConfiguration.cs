@@ -26,6 +26,11 @@ internal sealed class RecurringPaymentConfiguration : IEntityTypeConfiguration<R
         builder.Property(r => r.Note).HasMaxLength(RecurringPaymentConstants.NoteMaxLength);
         builder.Property(r => r.StartPeriod).HasMaxLength(RecurringPaymentConstants.PeriodLength);
         builder.Property(r => r.SavingsBank).HasMaxLength(RecurringPaymentConstants.BankMaxLength);
+        // Existing rows predate cycles and were all monthly.
+        builder.Property(r => r.Cycle)
+            .HasMaxLength(RecurringPaymentCycles.MaxLength)
+            .IsRequired()
+            .HasDefaultValue(RecurringPaymentCycles.Monthly);
 
         builder.HasOne<User>()
             .WithMany()

@@ -21,7 +21,8 @@ internal static class RecurringPaymentMapping
         item.IsActive,
         item.StartPeriod,
         item.SavingsBank,
-        item.AccountId);
+        item.AccountId,
+        item.Cycle);
 
     public static RecurringPaymentRecordResponse ToResponse(this RecurringPaymentRecord record) => new(
         record.Id,
