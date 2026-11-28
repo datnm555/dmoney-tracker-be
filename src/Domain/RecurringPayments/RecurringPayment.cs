@@ -89,8 +89,10 @@ public sealed class RecurringPayment : AuditedEntity
     {
         // Validate on a scratch copy so a failed update leaves the tracked entity untouched.
         var scratch = new RecurringPayment();
+        // An omitted cycle keeps the stored one, so a client that predates cycles cannot reset it to monthly.
         Result validated = scratch.Apply(name, categoryId, subCategoryId, amount, isVariable, dayOfMonth,
-            paymentMethod, bank, note, isActive, startPeriod, savingsBank, accountId, cycle);
+            paymentMethod, bank, note, isActive, startPeriod, savingsBank, accountId,
+            string.IsNullOrWhiteSpace(cycle) ? Cycle : cycle);
         if (validated.IsFailure)
         {
             return validated;

@@ -109,6 +109,32 @@ public sealed class RecurringCycleEndpointsTests(ApiTestFactory factory) : IClas
     }
 
     [Fact]
+    public async Task Update_WithoutCycle_KeepsTheStoredCycle()
+    {
+        HttpClient client = await CreateAuthenticatedClientAsync();
+        Guid id = await CreateItemAsync(client, "FPT Play", "yearly", "2026-03");
+
+        // An older web build sends no cycle when editing: the item must stay yearly.
+        var update = await client.PutAsJsonAsync($"/recurring-payments/{id}",
+            new { name = "FPT Play 4K", amount = 1_500_000m, isVariable = false, dayOfMonth = 15, isActive = true,
+                startPeriod = "2026-03" });
+        update.StatusCode.ShouldBe(HttpStatusCode.NoContent);
+
+        var items = await client.GetFromJsonAsync<List<ItemBody>>("/recurring-payments");
+        items!.Single(i => i.Id == id).Cycle.ShouldBe("yearly");
+        (await InScheduleAsync(client, "2026-04", id)).ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Schedule_YearlyFebruaryDay31_ClampsToMonthEnd()
+    {
+        HttpClient client = await CreateAuthenticatedClientAsync();
+        Guid id = await CreateItemAsync(client, "Feb renewal", "yearly", "2026-02", day: 31);
+
+        (await ScheduleAsync(client, "2027-02")).Single(r => r.Item.Id == id).DueDate.ShouldBe("2027-02-28");
+    }
+
+    [Fact]
     public async Task Create_WithoutCycle_IsMonthly()
     {
         HttpClient client = await CreateAuthenticatedClientAsync();
